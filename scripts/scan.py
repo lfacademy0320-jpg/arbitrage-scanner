@@ -82,7 +82,7 @@ def _parse_pm_price(market: dict) -> Optional[float]:
 
 
 def _parse_km_price(market: dict) -> Optional[float]:
-    """Extract Kalshi YES midpoint from yes_bid/yes_ask."""
+    """Extract Kalshi YES price: order book fields first, then last_price_dollars."""
     yes_bid = market.get("yes_bid")
     yes_ask = market.get("yes_ask")
     bid = float(yes_bid) if yes_bid is not None else None
@@ -91,6 +91,15 @@ def _parse_km_price(market: dict) -> Optional[float]:
         return round((bid + ask) / 2, 4)
     if bid and 0 < bid < 1:
         return bid
+    lpd = market.get("last_price_dollars")
+    if lpd is not None:
+        try:
+            price = float(lpd)
+            if 0 < price < 1:
+                return price
+        except (ValueError, TypeError):
+            pass
+    return None
     if ask and 0 < ask < 1:
         return ask
     return None
